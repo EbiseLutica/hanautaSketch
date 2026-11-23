@@ -24,7 +24,7 @@
         <KeyBinding Gesture="Ctrl+Shift+Down" Command="{Binding TransposeOctaveDownCommand}" />
     </Window.KeyBindings>
     <DockPanel>
-        <!-- メニューバー（macOS は画面上端、それ以外はここに出る。表記とショートカットは Windows の形で書く） -->
+        <!-- メニューバー -->
         <c:XMenu DockPanel.Dock="Top">
             <c:XMenuItem Header="{x:Static res:Strings.MenuFile}">
                 <c:XMenuItem Header="{x:Static res:Strings.MenuNew}" MacHeader="{x:Static res:Strings.MenuNewMac}" Command="{Binding NewCommand}" Gesture="Ctrl+N" />
@@ -50,7 +50,6 @@
                     <c:XMenuItem Header="{x:Static res:Strings.MenuTransposeOctaveDown}" Command="{Binding TransposeOctaveDownCommand}" Gesture="Ctrl+Shift+Down" />
                 </c:XMenuItem>
             </c:XMenuItem>
-            <!-- macOS の設定はアプリ名メニュー（App.axaml）にある -->
             <c:XMenuItem Header="{x:Static res:Strings.MenuTools}" Platform="Others">
                 <c:XMenuItem Header="{x:Static res:Strings.MenuSettings}" Click="OnShowSettingsMenuItem" Gesture="Ctrl+OemComma" />
             </c:XMenuItem>
@@ -61,7 +60,6 @@
             <c:XMenuItem Header="{x:Static res:Strings.MenuHelp}">
                 <c:XMenuItem Header="{x:Static res:Strings.MenuLicenses}" Click="OnShowLicensesMenuItem" />
                 <c:XMenuItem Header="Fluent Icon Browser(_I)…" Click="OnShowIconBrowserMenuItem" />
-                <!-- macOS の「このアプリについて」はアプリ名メニュー（App.axaml）にある -->
                 <c:XMenuSeparator Platform="Others" />
                 <c:XMenuItem Header="{x:Static res:Strings.AboutApp}" Click="OnShowAboutMenuItem" Platform="Others" />
             </c:XMenuItem>
@@ -219,7 +217,6 @@
                 <TextBlock Text="{Binding ChordDataStatus}" Classes="dimmed" VerticalAlignment="Center" />
                 <Button Content="{x:Static res:Strings.StopExtraction}" Command="{Binding CancelChordDataCommand}" Classes="small" />
             </StackPanel>
-            <!-- 続いている状態だけをここに出す。操作の結果やエラーはトースト（ToastService）で出す -->
             <StackPanel Orientation="Horizontal" Spacing="16">
                 <TextBlock Text="{x:Static res:Strings.RecordingInProgress}" Classes="dimmed" IsVisible="{Binding IsRecording}" />
                 <TextBlock Text="{x:Static res:Strings.Transcribing}" Classes="dimmed" IsVisible="{Binding IsTranscribing}" />
@@ -328,7 +325,7 @@
                             <ToggleButton DockPanel.Dock="Right" Content="S" IsChecked="{Binding Solo}" ToolTip.Tip="{x:Static res:Strings.TrackSolo}"
                                           Classes="small" MinWidth="24" Margin="4,0,0,0" />
                             <ToggleButton DockPanel.Dock="Right" Content="M" IsChecked="{Binding Mute}" ToolTip.Tip="{x:Static res:Strings.TrackMute}"
-                                          Classes="small" MinWidth="24" />
+                                          Classes="small" MinWidth="24" Margin="4,0,0,0"/>
                             <ToggleButton DockPanel.Dock="Right" Content="O" IsChecked="{Binding OnionSkin}" ToolTip.Tip="{x:Static res:Strings.TrackOnionSkin}"
                                           Classes="small" MinWidth="24" Margin="4,0,0,0" IsVisible="{Binding IsNoteTrack}" />
                             <TextBlock DockPanel.Dock="Right" Text="{x:Static res:Strings.TrackSmartBadge}" Classes="caption"
