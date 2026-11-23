@@ -23,7 +23,7 @@ public partial class MainWindowViewModel
 
     /// <summary>候補 BPM の表示文字列</summary>
     public string TapStatus => TapBpm is { } bpm
-        ? Strings.Format(Strings.TapCandidate, bpm.ToString("0.#", CultureInfo.InvariantCulture))
+        ? bpm.ToString("0.#", CultureInfo.InvariantCulture)
         : "";
 
     /// <summary>タップを1回記録し、候補 BPM を更新する</summary>

@@ -725,4 +725,28 @@ https://huggingface.co/datasets/ailsntua/Chordonomicon
   <data name="RecordingSaveFailed" xml:space="preserve">
     <value>録音を保存できませんでした。（{0}）</value>
   </data>
+  <data name="GoToStartTip" xml:space="preserve">
+    <value>曲の先頭へ</value>
+  </data>
+  <data name="PreviousBarTip" xml:space="preserve">
+    <value>小節の始めへ（もう一度押すと前の小節へ）</value>
+  </data>
+  <data name="NextBarTip" xml:space="preserve">
+    <value>次の小節の始めへ</value>
+  </data>
+  <data name="GoToEndTip" xml:space="preserve">
+    <value>曲の最後へ</value>
+  </data>
+  <data name="LoopTip" xml:space="preserve">
+    <value>ループ（最後まで再生したら先頭から再生し直す）</value>
+  </data>
+  <data name="IndicatorTempoTip" xml:space="preserve">
+    <value>現在位置のテンポ。上下にドラッグで変更、クリックで編集</value>
+  </data>
+  <data name="IndicatorMeterTip" xml:space="preserve">
+    <value>現在位置の拍子。クリックで編集</value>
+  </data>
+  <data name="IndicatorKeyTip" xml:space="preserve">
+    <value>現在位置のキー。クリックで編集</value>
+  </data>
 </root>

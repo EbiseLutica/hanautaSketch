@@ -710,4 +710,28 @@ Choose another file.</value>
   <data name="RecordingSaveFailed" xml:space="preserve">
     <value>Could not save the recording. ({0})</value>
   </data>
+  <data name="GoToStartTip" xml:space="preserve">
+    <value>Go to the beginning</value>
+  </data>
+  <data name="PreviousBarTip" xml:space="preserve">
+    <value>Go to the start of the bar (press again for the previous bar)</value>
+  </data>
+  <data name="NextBarTip" xml:space="preserve">
+    <value>Go to the start of the next bar</value>
+  </data>
+  <data name="GoToEndTip" xml:space="preserve">
+    <value>Go to the end</value>
+  </data>
+  <data name="LoopTip" xml:space="preserve">
+    <value>Loop (play again from the beginning at the end)</value>
+  </data>
+  <data name="IndicatorTempoTip" xml:space="preserve">
+    <value>Tempo at the current position. Drag up/down to change, click to edit</value>
+  </data>
+  <data name="IndicatorMeterTip" xml:space="preserve">
+    <value>Meter at the current position. Click to edit</value>
+  </data>
+  <data name="IndicatorKeyTip" xml:space="preserve">
+    <value>Key at the current position. Click to edit</value>
+  </data>
 </root>

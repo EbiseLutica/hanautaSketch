@@ -68,11 +68,18 @@
         </c:XMenu>
 
         <!-- ツールバー -->
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="8">
-            <ToggleButton Command="{Binding TogglePlaybackCommand}" IsChecked="{Binding IsPlaying, Mode=OneWay}" Width="40" HorizontalContentAlignment="Center" ToolTip.Tip="{x:Static res:Strings.TogglePlayTip}">
-                <ic:FluentIcon Icon="{Binding PlaybackIcon}" IconVariant="Filled" FontSize="16" />
-            </ToggleButton>
-            <StackPanel Orientation="Horizontal" Spacing="2">
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,*" ColumnSpacing="16" Margin="8,6">
+            <!-- コマンド -->
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <Button Command="{Binding GoToStartCommand}" Width="36" Padding="0" ToolTip.Tip="{x:Static res:Strings.GoToStartTip}">
+                    <ic:FluentIcon Icon="ArrowPrevious" IconVariant="Filled" FontSize="16" />
+                </Button>
+                <Button Command="{Binding GoToPreviousBarCommand}" Width="36" Padding="0" ToolTip.Tip="{x:Static res:Strings.PreviousBarTip}">
+                    <ic:FluentIcon Icon="Rewind" IconVariant="Filled" FontSize="16" />
+                </Button>
+                <ToggleButton Command="{Binding TogglePlaybackCommand}" IsChecked="{Binding IsPlaying, Mode=OneWay}" Width="50" HorizontalContentAlignment="Center" ToolTip.Tip="{x:Static res:Strings.TogglePlayTip}">
+                    <ic:FluentIcon Icon="{Binding PlaybackIcon}" IconVariant="Filled" FontSize="16" />
+                </ToggleButton>
                 <ToggleSplitButton Classes="record" Command="{Binding ToggleRecordingCommand}" IsChecked="{Binding IsRecording, Mode=OneWay}"
                               ToolTip.Tip="{x:Static res:Strings.RecordTip}">
                     <ic:FluentIcon Icon="Circle" IconVariant="Filled" FontSize="14" Foreground="{DynamicResource LuDangerBrush}" />
@@ -107,19 +114,100 @@
                         </Flyout>
                     </ToggleSplitButton.Flyout>
                 </ToggleSplitButton>
+                <Button Command="{Binding GoToNextBarCommand}" Width="36" Padding="0" ToolTip.Tip="{x:Static res:Strings.NextBarTip}">
+                    <ic:FluentIcon Icon="FastForward" IconVariant="Filled" FontSize="16" />
+                </Button>
+                <Button Command="{Binding GoToEndCommand}" Width="36" Padding="0" ToolTip.Tip="{x:Static res:Strings.GoToEndTip}">
+                    <ic:FluentIcon Icon="ArrowNext" IconVariant="Filled" FontSize="16" />
+                </Button>
+                <ToggleButton IsChecked="{Binding IsLoopEnabled}" Width="36" Padding="0" HorizontalContentAlignment="Center" ToolTip.Tip="{x:Static res:Strings.LoopTip}">
+                    <ic:FluentIcon Icon="{Binding LoopIcon}" IconVariant="Regular" FontSize="16" />
+                </ToggleButton>
             </StackPanel>
-            <TextBlock Text="BPM" VerticalAlignment="Center" Margin="8,0,0,0" />
-            <NumericUpDown Value="{Binding Bpm}" Minimum="20" Maximum="400" Increment="1" FormatString="0" Width="110" />
-            <Button Content="{x:Static res:Strings.TapTempo}" Command="{Binding TapCommand}" ToolTip.Tip="{x:Static res:Strings.TapTempoTip}" />
-            <TextBlock Text="{Binding TapStatus}" VerticalAlignment="Center" Classes="dimmed" />
-            <Button Content="{x:Static res:Strings.ApplyTap}" Command="{Binding ApplyTapCommand}" ToolTip.Tip="{x:Static res:Strings.ApplyTapTip}" />
-            <TextBlock Text="Key" VerticalAlignment="Center" Margin="16,0,0,0" />
-            <ComboBox ItemsSource="{Binding TonicNames}" SelectedIndex="{Binding Tonic}" Width="80" />
-            <ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" Width="100" />
-            <TextBlock Text="Snap" VerticalAlignment="Center" Margin="16,0,0,0" />
-            <ComboBox ItemsSource="{Binding SnapOptions}" SelectedItem="{Binding SelectedSnap}" Width="90" />
-            <ToggleButton Content="{x:Static res:Strings.ScaleLock}" Margin="16,0,0,0" IsChecked="{Binding IsScaleLocked}" ToolTip.Tip="{x:Static res:Strings.ScaleLockTip}" />
-        </StackPanel>
+
+            <!-- インジケータ -->
+            <Border Grid.Column="1" Classes="indicator" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal">
+                    <Grid ColumnDefinitions="56,36,48" RowDefinitions="Auto,Auto" Margin="6,2">
+                        <TextBlock Grid.Column="0" Classes="label" Text="MEAS" />
+                        <TextBlock Grid.Column="1" Classes="label" Text="BEAT" />
+                        <TextBlock Grid.Column="2" Classes="label" Text="TICK" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Classes="value" Text="{Binding PositionBar}" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Classes="value" Text="{Binding PositionBeat}" />
+                        <TextBlock Grid.Row="1" Grid.Column="2" Classes="value" Text="{Binding PositionTick}" />
+                    </Grid>
+                    <Rectangle Classes="divider" />
+                    <!-- テンポ：上下ドラッグで変更、クリックで編集（MainWindow.Indicator.cs） -->
+                    <Button x:Name="TempoField" Classes="indicator" Cursor="SizeNorthSouth" Click="OnTempoFieldClick"
+                            ToolTip.Tip="{x:Static res:Strings.IndicatorTempoTip}">
+                        <FlyoutBase.AttachedFlyout>
+                            <Flyout Placement="BottomEdgeAlignedLeft">
+                                <StackPanel Spacing="8" Width="220">
+                                    <TextBlock Text="{x:Static res:Strings.ConductorTempoLabel}" Classes="caption" />
+                                    <NumericUpDown Value="{Binding Bpm}" Minimum="20" Maximum="400" Increment="1"
+                                                   FormatString="0.##" HorizontalAlignment="Stretch" />
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <Button Content="{x:Static res:Strings.TapTempo}" Command="{Binding TapCommand}"
+                                                ToolTip.Tip="{x:Static res:Strings.TapTempoTip}" />
+                                        <Button Content="{x:Static res:Strings.ApplyTap}" Command="{Binding ApplyTapCommand}"
+                                                ToolTip.Tip="{x:Static res:Strings.ApplyTapTip}" />
+                                        <TextBlock Text="{Binding TapStatus}" Classes="dimmed" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Flyout>
+                        </FlyoutBase.AttachedFlyout>
+                        <StackPanel>
+                            <TextBlock Classes="label" Text="BPM" />
+                            <TextBlock Classes="value" Text="{Binding BpmDisplay}" Width="72" TextAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Rectangle Classes="divider" />
+                    <Button Classes="indicator" ToolTip.Tip="{x:Static res:Strings.IndicatorMeterTip}">
+                        <Button.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedLeft">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="{x:Static res:Strings.ConductorMeter}" Classes="caption" />
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <NumericUpDown Value="{Binding BeatsPerBar}" Minimum="1" Maximum="16" Increment="1"
+                                                       FormatString="0" Width="120" />
+                                        <TextBlock Text="/ 4" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Flyout>
+                        </Button.Flyout>
+                        <StackPanel>
+                            <TextBlock Classes="label" Text=" " />
+                            <TextBlock Classes="value" Text="{Binding MeterDisplay}" Width="56" TextAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Rectangle Classes="divider" />
+                    <Button Classes="indicator" ToolTip.Tip="{x:Static res:Strings.IndicatorKeyTip}">
+                        <Button.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedRight">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="{x:Static res:Strings.ConductorKey}" Classes="caption" />
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <ComboBox ItemsSource="{Binding TonicNames}" SelectedIndex="{Binding Tonic}" Width="80" />
+                                        <ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" Width="100" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Flyout>
+                        </Button.Flyout>
+                        <StackPanel>
+                            <TextBlock Classes="label" Text=" " />
+                            <TextBlock Classes="value" Text="{Binding KeyDisplay}" Width="120" TextAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <!-- その他 -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <TextBlock Text="Snap" VerticalAlignment="Center" />
+                <ComboBox ItemsSource="{Binding SnapOptions}" SelectedItem="{Binding SelectedSnap}" Width="90" />
+                <ToggleButton Content="{x:Static res:Strings.ScaleLock}" IsChecked="{Binding IsScaleLocked}" ToolTip.Tip="{x:Static res:Strings.ScaleLockTip}" />
+            </StackPanel>
+        </Grid>
 
         <!-- ステータスバー -->
         <DockPanel DockPanel.Dock="Bottom" Margin="8,4">

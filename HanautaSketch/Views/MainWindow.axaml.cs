@@ -59,6 +59,8 @@ public partial class MainWindow : Window
         TrackList.AddHandler(PointerPressedEvent, OnTrackListPointerPressed, RoutingStrategies.Tunnel);
         TrackList.AddHandler(PointerMovedEvent, OnTrackListPointerMoved, RoutingStrategies.Tunnel);
         TrackList.AddHandler(PointerReleasedEvent, OnTrackListPointerReleased, RoutingStrategies.Tunnel);
+
+        InitializeIndicator();
     }
 
     private MainWindowViewModel? ViewModel => DataContext as MainWindowViewModel;

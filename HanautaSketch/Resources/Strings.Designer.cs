@@ -69,6 +69,14 @@ public static class Strings
     public static string ApplyTapTip => Get(nameof(ApplyTapTip));
     public static string TapCandidate => Get(nameof(TapCandidate));
     public static string TogglePlayTip => Get(nameof(TogglePlayTip));
+    public static string GoToStartTip => Get(nameof(GoToStartTip));
+    public static string PreviousBarTip => Get(nameof(PreviousBarTip));
+    public static string NextBarTip => Get(nameof(NextBarTip));
+    public static string GoToEndTip => Get(nameof(GoToEndTip));
+    public static string LoopTip => Get(nameof(LoopTip));
+    public static string IndicatorTempoTip => Get(nameof(IndicatorTempoTip));
+    public static string IndicatorMeterTip => Get(nameof(IndicatorMeterTip));
+    public static string IndicatorKeyTip => Get(nameof(IndicatorKeyTip));
     public static string DefaultTrackMelody => Get(nameof(DefaultTrackMelody));
     public static string DefaultTrackBass => Get(nameof(DefaultTrackBass));
     public static string DefaultTrackNote => Get(nameof(DefaultTrackNote));
