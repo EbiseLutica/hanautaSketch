@@ -33,6 +33,9 @@ public partial class MainWindowViewModel
     /// <summary>再生ボタンのアイコン。停止中は ▶、再生中は ■</summary>
     public Icon PlaybackIcon => IsPlaying ? Icon.Stop : Icon.Play;
 
+    /// <summary>現在位置が再生ヘッドと再生開始位置で切り替わるので、インジケータを合わせる</summary>
+    partial void OnIsPlayingChanged(bool value) => SyncConductorDisplay();
+
     /// <summary>再生ヘッドの位置（tick）。停止中は -1</summary>
     [ObservableProperty]
     private double _playheadTick = -1;
@@ -163,7 +166,7 @@ public partial class MainWindowViewModel
 
         if (!_audio.Engine.IsPlaying)
         {
-            StopPlayback();
+            if (!TryLoop(_audio.Engine.PositionTick, engineStopped: true)) StopPlayback();
             return;
         }
 
@@ -174,7 +177,8 @@ public partial class MainWindowViewModel
         }
         else
         {
-            PlayheadTick = _audio.Engine.PositionTick;
+            var position = _audio.Engine.PositionTick;
+            if (!TryLoop(position, engineStopped: false)) PlayheadTick = position;
         }
     }
 

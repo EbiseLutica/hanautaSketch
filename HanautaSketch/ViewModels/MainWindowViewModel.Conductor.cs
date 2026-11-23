@@ -5,7 +5,7 @@ namespace HanautaSketch.ViewModels;
 
 /// <summary>
 /// テンポ・拍子・キーの変化（Conductor）の編集。
-/// ツールバーの BPM・キーは、再生開始位置で効いている変更点の値を表示・編集する。変更はすべて Undo できる。
+/// ツールバーのテンポ・拍子・キーは、現在位置（<see cref="CurrentTick"/>）で効いている変更点の値を表示・編集する。変更はすべて Undo できる。
 /// </summary>
 public partial class MainWindowViewModel
 {
@@ -22,47 +22,108 @@ public partial class MainWindowViewModel
     [ObservableProperty]
     private int _conductorRevision;
 
-    /// <summary>再生開始位置のテンポ</summary>
+    /// <summary>ポップアップに最後に知らせたテンポ・拍子（再生中に区間が変わったかの判定に使う）</summary>
+    private double _shownBpm = double.NaN;
+    private int _shownBeatsPerBar = -1;
+
+    /// <summary>テンポのドラッグ中に、ドラッグ開始時に効いていたテンポの変更点</summary>
+    private TempoChange? _tempoDrag;
+
+    /// <summary>現在位置のテンポ。現在位置で効いている変更点を書き換える</summary>
     public double Bpm
     {
-        get => Song.Conductor.BpmAt(PlayStartTick);
+        get => Song.Conductor.BpmAt(CurrentTick);
         set
         {
             var conductor = Song.Conductor;
-            var current = conductor.Tempos.Last(t => t.Tick <= PlayStartTick);
+            var current = conductor.Tempos.Last(t => t.Tick <= Math.Max(0, CurrentTick));
+            value = Math.Clamp(value, Conductor.MinBpm, Conductor.MaxBpm);
             if (Math.Abs(current.Bpm - value) < 0.001) return;
             EditConductor(() => conductor.SetTempo(current.Tick, value));
         }
     }
 
-    /// <summary>再生開始位置のキーの変更点を書き換える</summary>
-    partial void OnTonicChanged(int value) => EditKeyAtPlayStart();
+    /// <summary>現在位置の拍子（n/4 の n）。現在位置で効いている変更点を書き換える</summary>
+    public int BeatsPerBar
+    {
+        get => Song.Conductor.BeatsPerBarAt(CurrentTick);
+        set
+        {
+            var conductor = Song.Conductor;
+            var bar = conductor.BarAt(Math.Max(0, CurrentTick));
+            var current = conductor.Meters.Last(m => m.Bar <= bar);
+            value = Math.Clamp(value, Conductor.MinBeatsPerBar, Conductor.MaxBeatsPerBar);
+            if (current.BeatsPerBar == value) return;
+            EditConductor(() => conductor.SetMeter(current.Bar, value));
+        }
+    }
 
-    partial void OnModeChanged(Mode value) => EditKeyAtPlayStart();
+    /// <summary>テンポのドラッグを始める。ドラッグ全体を1つの Undo 操作にまとめる</summary>
+    public void BeginTempoDrag()
+    {
+        _tempoDrag = Song.Conductor.Tempos.Last(t => t.Tick <= Math.Max(0, CurrentTick));
+        OnEditStarted();
+    }
 
-    private void EditKeyAtPlayStart()
+    /// <summary>ドラッグ開始時のテンポに delta を足した値にする（整数に丸める）</summary>
+    public void UpdateTempoDrag(double delta)
+    {
+        if (_tempoDrag is not { } start) return;
+        var bpm = Math.Clamp(Math.Round(start.Bpm + delta), Conductor.MinBpm, Conductor.MaxBpm);
+        if (Math.Abs(Song.Conductor.BpmAt(start.Tick) - bpm) < 0.001) return;
+        Song.Conductor.SetTempo(start.Tick, bpm);
+        ConductorRevision++;
+        SyncConductorDisplay();
+    }
+
+    public void EndTempoDrag()
+    {
+        if (_tempoDrag is null) return;
+        _tempoDrag = null;
+        OnEditCompleted();
+        MarkDirty();
+        RegenerateSmartTracks();
+    }
+
+    /// <summary>現在位置のキーの変更点を書き換える</summary>
+    partial void OnTonicChanged(int value) => EditKeyAtCurrent();
+
+    partial void OnModeChanged(Mode value) => EditKeyAtCurrent();
+
+    private void EditKeyAtCurrent()
     {
         if (_syncingConductor) return;
 
         var conductor = Song.Conductor;
-        var current = conductor.Keys.Last(k => k.Tick <= PlayStartTick);
+        var current = conductor.Keys.Last(k => k.Tick <= Math.Max(0, CurrentTick));
         var key = new Key(Tonic, Mode);
         if (current.Key == key) return;
         EditConductor(() => conductor.SetKey(current.Tick, key));
     }
 
     /// <summary>
-    /// ツールバーの BPM・キーを、再生開始位置で効いている値に合わせる。
+    /// ツールバー（インジケータとポップアップ）の表示を、現在位置で効いている値に合わせる。
     /// </summary>
     private void SyncConductorDisplay()
+    {
+        SyncConductorValues();
+        RefreshIndicator();
+    }
+
+    /// <summary>ポップアップで編集する値（テンポ・拍子・キー）を現在位置に合わせる</summary>
+    private void SyncConductorValues()
     {
         _syncingConductor = true;
         try
         {
-            var key = Song.Conductor.KeyAt(PlayStartTick);
+            var conductor = Song.Conductor;
+            var key = conductor.KeyAt(CurrentTick);
             Tonic = key.Tonic;
             Mode = key.Mode;
+            _shownBpm = conductor.BpmAt(CurrentTick);
+            _shownBeatsPerBar = conductor.BeatsPerBarAt(CurrentTick);
             OnPropertyChanged(nameof(Bpm));
+            OnPropertyChanged(nameof(BeatsPerBar));
         }
         finally
         {
