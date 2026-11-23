@@ -18,6 +18,7 @@ public partial class App : Application
         AvaloniaXamlLoader.Load(this);
         // Fluent の既定の書体（Inter）を OS の書体に差し替える。日本語の字は UiFonts のフォールバックが拾う
         Resources["ContentControlThemeFontFamily"] = new Avalonia.Media.FontFamily(UiFonts.Families()[0]);
+        Resources["IndicatorFontFamily"] = UiFonts.Monospace();
     }
 
     public override void OnFrameworkInitializationCompleted()

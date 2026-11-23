@@ -15,6 +15,16 @@ internal static class UiFonts
         return ["Noto Sans CJK JP", "Noto Sans"];
     }
 
+    /// <summary>
+    /// ツールバーのインジケータの数字に使う等幅の書体（桁が変わっても幅が揺れないように）。無ければ既定の書体になる。
+    /// </summary>
+    public static FontFamily Monospace()
+    {
+        if (OperatingSystem.IsWindows()) return new FontFamily("Consolas, Meiryo UI");
+        if (OperatingSystem.IsMacOS()) return new FontFamily("Menlo, Hiragino Sans");
+        return new FontFamily("DejaVu Sans Mono, Noto Sans Mono, Noto Sans");
+    }
+
     public static FontManagerOptions CreateFontManagerOptions()
     {
         var families = Families();
